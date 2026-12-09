@@ -8,12 +8,12 @@ Any PDF, TXT, DOCX, or CSV file can be indexed the same way: the app splits and 
 
 **Fill in before you submit**
 
-| Item | Value |
-| --- | --- |
-| Group name | |
-| Members (full names) | |
-| Project (A–G) | |
-| GitHub | https://github.com/hakeemgardner/Rag_Application |
+| Item                 | Value                                                                        |
+| -------------------- | ---------------------------------------------------------------------------- |
+| Group name           | Group 18                                                                     |
+| Members (full names) | Hakeem Gardner, Marcelle Morris, Dashawn Lynch, Leonardo Brown, Shemar Allen |
+| Project (A–G)        |                                                                              |
+| GitHub               | https://github.com/hakeemgardner/Rag_Application                             |
 
 The utilities knowledge base is **JPS and OUR Utilities**: three public PDFs in `data/docs/utilities/` (44 chunks). The older sample stores (an animals reader, a solar-system booklet, and a virtual try-on paper) are kept only as pipeline tests. See `DATA_NOTES.md`.
 
@@ -27,15 +27,15 @@ The utilities knowledge base is **JPS and OUR Utilities**: three public PDFs in 
 
 Fixed settings in `app.py`:
 
-| Setting | Value |
-| --- | --- |
-| Chat models | `gemini-3.5-flash`, `gemini-3.1-pro-preview` |
-| Embeddings | `gemini-embedding-001` |
-| Retriever | similarity search, top 6 chunks |
-| Splitter | 1,600 characters, 200 overlap |
-| Vector store | Chroma, persisted on disk |
-| Chain | conversational retrieval with chat memory |
-| UI | Streamlit (`app.py`) |
+| Setting      | Value                                        |
+| ------------ | -------------------------------------------- |
+| Chat models  | `gemini-3.5-flash`, `gemini-3.1-pro-preview` |
+| Embeddings   | `gemini-embedding-001`                       |
+| Retriever    | similarity search, top 6 chunks              |
+| Splitter     | 1,600 characters, 200 overlap                |
+| Vector store | Chroma, persisted on disk                    |
+| Chain        | conversational retrieval with chat memory    |
+| UI           | Streamlit (`app.py`)                         |
 
 `RAG_notebook.ipynb` walks through the same pipeline outside the UI. `evaluate_utilities.py` scores it on the utilities corpus.
 
@@ -69,16 +69,14 @@ python evaluate_utilities.py
 
 The script builds the **JPS and OUR Utilities** store if it does not exist yet, runs 15 fixed questions through the same chain the app uses (12 factual turns including one follow-up, and 3 questions the documents cannot answer), and writes `evaluation/utilities_eval_results.md` and `.json`. Scores are summarised in `EVALUATION_RESULTS.md`.
 
-Do not commit the virtual environment or an API key. The submission zip should exclude `.venv` / `venv`.
-
 ## Files to upload with the submission
 
-| File | Contents |
-| --- | --- |
-| `README.md` | This file |
-| `DATA_NOTES.md` | What was indexed, where it came from, and what can be loaded |
+| File                    | Contents                                                                   |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `README.md`             | This file                                                                  |
+| `DATA_NOTES.md`         | What was indexed, where it came from, and what can be loaded               |
 | `EVALUATION_RESULTS.md` | Index measurements and the utilities question-set scores (8 December 2026) |
-| `RESEARCH_LOG.md` | Decisions and dates that are visible in the project files and git history |
-| `CONTRIBUTION_LOG.md` | Work attributed by the git history, plus rows for the rest of the group |
+| `RESEARCH_LOG.md`       | Decisions and dates that are visible in the project files and git history  |
+| `CONTRIBUTION_LOG.md`   | Work attributed by the git history, plus rows for the rest of the group    |
 
 Slides (PDF) are not in this repository.

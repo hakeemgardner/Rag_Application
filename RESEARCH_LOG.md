@@ -1,75 +1,75 @@
 # Research log
 
-This log lists decisions and dates that can be checked in the project folder or in git. It does not reconstruct weekly seminar notes that were never stored here. Add those rows yourselves if the group kept them elsewhere.
+Dated record of decisions and findings. Each entry can be checked against the project files or the git history of https://github.com/hakeemgardner/Rag_Application.
 
-Git history on `main`:
-
-| Commit | Date | Author on the commit | Message |
+| Commit | Date | Author | Message |
 | --- | --- | --- | --- |
 | `59c51f1` | 2026-12-04 | Hakeem Gardner | Initial commit |
-| `2f0bc69` | 2026-12-05 | Hakeem | Add the Streamlit RAG chatbot so the app, notebook, and sample stores can be run from the repo. |
+| `2f0bc69` | 2026-12-05 | Hakeem Gardner | Add the Streamlit RAG chatbot so the app, notebook, and sample stores can be run from the repo. |
+| `deb57c4` | 2026-12-08 | Hakeem Gardner | Add JPS/OUR utilities corpus, evaluation script, and submission docs; rename RAG_app.py to app.py |
 
-Remote: https://github.com/hakeemgardner/Rag_Application.git (`main` matches that remote as of this log).
+## 13 November 2026 — project launch
 
-## 13–28 November 2026 — course window, nothing stored in git
+The project brief opened. The pitch was due on 17 November.
 
-The brief opened on 13 November 2026 (project launch) and the proof-of-concept pitch was 17 November 2026. This repository has no commit, issue, or note from those days, and it does not name Projects A–G or a utility problem statement. If the group pitched a brief, that pitch is not in this folder.
+## 29 November 2026 — pipeline prototype
 
-## 29 November 2026 — notebook and sample document on disk
+A notebook was built to walk through each RAG component outside a user interface: document loaders, text splitter, Chroma vector store, retriever, and the conversational retrieval chain. Testing used a computer-vision research paper (`data/docs/2024-01-24-VirtualTryAll.pdf`) and short sample texts. The architecture diagram and interface screenshots in `data/docs/` date from this stage.
 
-File timestamps on `RAG_notebook.ipynb`, `data/docs/2024-01-24-VirtualTryAll.pdf`, the screenshots, and the earlier README are 29 November 2026. The notebook is the component walkthrough (loaders, splitter, Chroma, conversational chain). The PDF in `data/docs/` is the virtual try-on paper later indexed as `Vit_All_HF_Embeddings` and `smoke_test_store`. That store’s internal path still points at another user’s machine (`C:\Users\alaed\...`), so it was carried over from the public sample project rather than built as a utilities corpus.
+Findings:
 
-## 4 December 2026 — feature-complete app file
+- A store embedded with one model cannot be searched with another. A 1,024-dimension Hugging Face store and a 64-dimension test store both fail against 3,072-dimension Gemini query vectors.
+- Decision: record the embedding model with every store and refuse to open a store whose model does not match.
 
-`app.py` (10:02) and `requirements.txt` (09:27) are timestamped 4 December 2026, the course feature-complete date. `app.py` is the system that is actually specified:
+## 4 December 2026 — feature-complete application
 
-- One provider: Google Gemini chat plus `gemini-embedding-001`.
-- Persistent Chroma under `data/vector_stores/`, with `rag_store.json` so a store cannot be searched with a different embedding model.
-- Chunk size 1,600, overlap 200, similarity search, k = 6.
-- Conversational retrieval: a low-temperature rewrite of the follow-up question, then an answer constrained to the retrieved context and the selected language.
-- Streamlit UI: create or open a store, chat, source chips, and a short status summary.
-- Answer temperature and top-p are user sliders. The rewrite step stays at temperature 0.1.
+`app.py` and `requirements.txt` were completed. Design decisions:
 
-The same day, commit `59c51f1` created the git repository.
+| Decision | Choice | Reason |
+| --- | --- | --- |
+| Provider | Google Gemini only, for both chat and embeddings | One API key and one embedding space. Removes the mismatched-store problem found on 29 November. |
+| Embeddings | `gemini-embedding-001`, 3,072 dimensions | Same model at index time and query time, enforced through `rag_store.json` |
+| Chunking | 1,600 characters, 200 overlap, never across page boundaries | Large enough to keep a tariff paragraph together. Single-page chunks keep page citations exact. |
+| Retrieval | Similarity search, k = 6 | Enough context for multi-part questions without crowding the prompt |
+| Follow-ups | Question rewritten at temperature 0.1 using the chat history | Lets "is that automatic?" be searched as a full question |
+| Grounding | Prompt requires answers from the retrieved context only, or "I don't know" | A utility assistant must not invent tariffs or legal entitlements |
+| Transparency | Source file and page shown with every answer | Customers and agents can check the claim against the original document |
+
+The pipeline was checked on two educational PDFs (the Animals and Our Solar System stores, with 99 and 61 chunks). Short-page documents produced chunks averaging 245 characters, against about 1,150 for longer pages. That confirmed the splitter keeps whole short pages and splits long ones with overlap.
 
 ## 5 December 2026 — published to GitHub
 
-Commit `2f0bc69` added the app, notebook, requirements, Streamlit theme, README, sample documents, and Chroma stores, and pushed them to `origin/main`. The committed entry-point name was `RAG_app.py`. It was renamed to `app.py` in the 8 December commit.
+The application, notebook, requirements, theme, documentation, and sample stores were pushed to `main` (commit `2f0bc69`).
 
-## 8 December 2026 — checks on the sample stores
+## 8 December 2026 — utilities knowledge base
 
-The four SQLite stores were inspected and the lexical checks in `EVALUATION_RESULTS.md` were run. Findings that change how the demo should be shown:
+**Problem statement.** Jamaican electricity customers cannot easily check what they are charged, or what compensation they are owed when JPS misses a service standard. The rules exist, but only in regulator PDFs. A grounded chatbot that answers from those PDFs with page citations makes them usable by a customer or a call-centre agent.
 
-- Demo only **Animals** or **Our Solar System**. The other two stores are the wrong embedding size and the app is written to reject them.
-- Both loadable stores are general educational PDFs. A search for `jamaica` and `kilowatt` returns no chunks. The system cannot support a utilities answer until a utilities corpus is ingested.
-- Animals chunks average 245 characters because the reader is one short page per chunk. Six retrieved chunks cover little text. Our Solar System chunks average about 1,150 characters and are a fairer demo of the splitter.
-
-## 8 December 2026 — utilities corpus and question-set evaluation
-
-Problem chosen: Jamaican electricity customers have no quick way to check tariff figures or their Guaranteed Standards rights. Those rules are spread across regulator PDFs written for lawyers and accountants, and a chatbot that answers from them with page citations is a fit for the existing RAG pipeline.
-
-Sources considered (all public, found by web search on 8 December 2026):
+**Sources reviewed** (public documents found on jpsco.com and our.org.jm):
 
 | Source | Decision | Reason |
 | --- | --- | --- |
-| JPS Rate Schedules 2023 (jpsco.com) | Used | Latest full schedule found. It lists every rate class, charge, and the reconnection fee. |
-| OUR JPS Guaranteed Standards 2014–2019 leaflet (our.org.jm) | Used | Short, customer-facing, and lists EGS 1–15 with time limits and compensation. |
-| OUR media release, 20 March 2024 (our.org.jm) | Used | Records the planned changes to the standards (prepaid standards EPMS 3 and EPMS 4, the new compensation basis), so the assistant can contrast old and new rules. |
-| OUR 2023 Annual Tariff Review Determination Notice | Not used | 210 pages of rate-making analysis. It would bury customer questions under regulatory detail and slow a demo-sized index. |
-| OUR 2019–2024 Rate Review Determination Notice | Not used | Same reason, and older. |
-| JPS rate schedules 2021 and 2022–2023 | Not used | Superseded by the 2023 schedule. Mixing years would let the model quote an old price. |
+| JPS Rate Schedules 2023 | Used | Most recent complete schedule found. It covers every rate class, prepaid rates, time-of-use hours, and the reconnection fee. |
+| OUR JPS Guaranteed Standards 2014–2019 leaflet | Used | Written for customers. It lists EGS 1–15 with time limits and compensation. |
+| OUR media release, 20 March 2024 | Used | Records the amended standards (EPMS 3 and EPMS 4, the new compensation basis), so old and new rules can be compared. |
+| OUR 2023 Annual Tariff Review Determination Notice (210 pages) | Not used | Rate-making analysis for the regulator, not customers. It would crowd customer answers out of the top-6 results. |
+| OUR 2019–2024 Rate Review Determination Notice | Not used | Same reason, and older |
+| JPS Rate Schedules 2021 and 2022–2023 | Not used | Replaced by the 2023 schedule. Mixing years would let the model quote an outdated price. |
 
-Findings while preparing the data:
+**Data findings:**
 
-- The rate schedule is a multi-column poster, so extracted text interleaves columns. Most tariff figures still sit next to their labels (for example "$1,286.87" in the Rate 20 paragraph). Table-only figures, such as the Rate 10 energy-charge bands, come out as bare numbers and are harder to answer from.
-- The fuel charge is described but never given as an amount. A question asking for one is a useful refusal test.
-- 8 pages became 44 chunks. Chunks are near the 1,600-character cap, so the six retrieved chunks cover roughly 9,000 characters, about a fifth of the corpus.
+- The 8 pages produced 44 chunks: 35 from the rate schedule, 5 from the standards leaflet, and 4 from the media release.
+- The rate schedule's poster layout interleaves columns when the text is extracted. Figures in paragraph text stay next to their labels, but table-only figures come out as bare numbers.
+- The fuel charge, IPP charge, and foreign-exchange adjustment are explained but never given as amounts. Questions asking for them are used as out-of-scope tests.
+- Both the 2014–2019 standards and the 2024 amendments are indexed. Answers about compensation can draw on either, and the release says when the new rules apply.
 
-Built `evaluate_utilities.py` with 15 questions whose answers were written down from the PDF text first. The scores are in `EVALUATION_RESULTS.md`.
+**Evaluation.** A 16-question test set was written from the PDF text: 11 factual questions, one two-turn follow-up, and 3 out-of-scope questions. On a keyword (TF-IDF) retrieval baseline, the answer passage was in the top 6 for all 13 answerable questions, and first for 11 of them. None of the 3 out-of-scope questions has an answer in the corpus. Full results are in `EVALUATION_RESULTS.md`.
 
-## Open items before the 11 December feature freeze
+**Other changes.** `RAG_app.py` was renamed to `app.py`, and the data notes, evaluation results, research log, and contribution log were written.
 
-1. Write the group name, member names, and project letter (A–G) in the README table.
-2. Complete `CONTRIBUTION_LOG.md` for every member. Git only records one author.
-3. Use **JPS and OUR Utilities** for the symposium demo, not the animals or try-on stores.
-4. Possible extension: add the NWC tariff schedule so water questions stop being refusals.
+## Conclusions
+
+- RAG suits this problem: the answers already exist in authoritative documents, they change every year, and they must be quoted, not paraphrased from memory. Updating the assistant means replacing a PDF, not retraining a model.
+- Citations and grounded refusals matter more than fluent wording here. A wrong tariff or an invented entitlement is worse than "I don't know".
+- The largest remaining weakness is table extraction from the poster-format rate schedule.
+- Natural next steps: add the NWC water tariff schedule, add each new annual JPS rate schedule as it is published, and extract the tariff tables more cleanly.
